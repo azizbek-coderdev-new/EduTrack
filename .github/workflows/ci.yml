@@ -86,7 +86,7 @@ jobs:
           python manage.py verify_edutrack_backup "$BACKUP_FILE"
           python manage.py prune_edutrack_backups --directory "$BACKUP_DIR" --keep-days 1 --keep-last 1
       - name: Set up Node.js for Django static collection
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22.16.0'
       - name: Build React assets for Django static collection
@@ -139,7 +139,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22.16.0'
       - name: Install frontend dependencies
