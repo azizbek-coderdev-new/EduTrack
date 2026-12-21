@@ -1,5 +1,5 @@
 # Build the React SPA first. A committed package-lock enables deterministic npm ci.
-FROM node:22.16-alpine AS frontend-build
+FROM node:26.15-alpine AS frontend-build
 WORKDIR /app/frontend
 COPY frontend/ ./
 RUN if [ -f package-lock.json ]; then \
