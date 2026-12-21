@@ -1,5 +1,5 @@
 # Pinned Python dependency set based on the Windows RC5 validation environment.
-Django==5.2.20
+Django==6.1.4
 asgiref==3.14.0
 sqlparse==0.6.1
 tzdata==2026.6
