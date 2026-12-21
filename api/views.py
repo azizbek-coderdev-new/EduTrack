@@ -264,7 +264,9 @@ def create_notifications(users, *, actor, kind, title, body="", link=""):
             body=body[:500], link=link[:250],
         ))
     if rows:
-        UserNotification.objects.bulk_create(rows)
+        created = UserNotification.objects.bulk_create(rows)
+        from learning.delivery import enqueue_deliveries
+        enqueue_deliveries(created)
 
 
 def attendance_data(item):

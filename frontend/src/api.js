@@ -1,3 +1,5 @@
+import { recordDiagnostic } from './DebugPanel.jsx';
+
 let csrfToken = null;
 
 async function refreshCsrf() {
@@ -31,6 +33,9 @@ export async function api(path, options = {}) {
     headers,
     body,
     credentials: 'same-origin',
+  }).catch(error => {
+    recordDiagnostic('Network', error.message || 'Request failed');
+    throw error;
   });
 
   const responseType = response.headers.get('Content-Type') || '';
@@ -49,6 +54,7 @@ export async function api(path, options = {}) {
     error.status = response.status;
     error.details = payload.errors || null;
     error.requestId = response.headers.get('X-Request-ID') || null;
+    recordDiagnostic('API ' + response.status, error.message, error.requestId || '');
     throw error;
   }
   // Django rotates the CSRF token after successful authentication.

@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "assignments",
     "dashboard",
     "api",
+    "learning",
 ]
 
 MIDDLEWARE = [

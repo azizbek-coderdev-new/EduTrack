@@ -1,8 +1,9 @@
-from django.urls import path
+from django.urls import include, path
 from . import views
 
 app_name = "api"
 urlpatterns = [
+    path("learning/", include("learning.urls")),
     path("health/", views.health, name="health"),
     path("health/live/", views.health_live, name="health-live"),
     path("admin/operations/", views.admin_operations, name="admin-operations"),

@@ -1,3 +1,10 @@
+## 1.2.0 — 2026-12-21
+
+- Added course topics, multiple-choice quizzes, assignment comments and monthly student progress.
+- Added PDF course certificates and a weekly calendar for lessons and deadlines.
+- Added appearance and language preferences, plus opt-in email and Telegram delivery queues.
+- Added development diagnostics, learning workflow tests and refreshed the README.
+
 ## 1.0.0-rc1 — 2026-12-17
 
 - Froze product scope for the first major release candidate; no database migration or runtime dependency added.

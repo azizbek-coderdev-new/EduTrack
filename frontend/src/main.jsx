@@ -1,7 +1,11 @@
 import React, { Component } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import { DebugPanel, recordDiagnostic } from './DebugPanel.jsx';
 import './styles.css';
+import { initializeAppearance } from './i18n.js';
+
+initializeAppearance();
 
 class AppErrorBoundary extends Component {
   constructor(props) {
@@ -16,6 +20,7 @@ class AppErrorBoundary extends Component {
   componentDidCatch(error) {
     // Keep diagnostics local; never render internal exception details to users.
     console.error('EduTrack UI render failed.', error);
+    recordDiagnostic('Render', error.message);
   }
 
   render() {
@@ -38,6 +43,7 @@ createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <AppErrorBoundary>
       <App />
+      <DebugPanel />
     </AppErrorBoundary>
   </React.StrictMode>,
 );
