@@ -1,0 +1,2 @@
+# Reproducible dependency-lock generation tool (not installed in production).
+pip-tools==7.7.0

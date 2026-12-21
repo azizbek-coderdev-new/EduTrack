@@ -1,0 +1,12 @@
+# Pinned Python dependency set based on the Windows RC5 validation environment.
+Django==5.2.20
+asgiref==3.14.0
+sqlparse==0.6.1
+tzdata==2026.6
+psycopg[binary]==3.3.10
+Pillow==13.0.0
+python-dotenv==1.2.4
+whitenoise==6.12.0
+gunicorn==27.0.1
+reportlab==4.5.1
+charset-normalizer==3.5.3

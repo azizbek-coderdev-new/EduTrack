@@ -1,0 +1,95 @@
+name: EduTrack v1.0.0 strict release gate
+
+on:
+  push:
+    tags: [v1.0.0]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edutrack-v1-final-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  dependency-integrity:
+    name: Strict reproducible dependency gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+
+      - name: Require reviewed lockfiles
+        run: |
+          test "$(cat VERSION)" = "1.0.0"
+          node -e "if (require('./frontend/package.json').version !== '1.0.0') process.exit(1)"
+          test -s requirements-hashed.lock.txt
+          test -s frontend/package-lock.json
+          python scripts/check_dependency_policy.py --strict
+          python scripts/check_release_artifact.py --source . --require-lockfiles
+
+      - name: Install hash-locked Python runtime
+        run: python -m pip install --require-hashes -r requirements-hashed.lock.txt
+
+      - name: Install and audit Python security tools
+        run: |
+          python -m pip install -r requirements-audit-tools.txt
+          python -m pip_audit -r requirements.lock.txt -r requirements-audit-tools.txt -r requirements-lock-tools.txt
+
+      - name: Install and audit exact npm dependency tree
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm audit --audit-level=high
+          npm run build
+
+  windows-release-check:
+    name: Full Windows release check
+    needs: dependency-integrity
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+
+      - name: Install strict dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --require-hashes -r requirements-hashed.lock.txt
+          python -m pip install -r requirements-audit-tools.txt
+          cd frontend
+          npm ci --no-audit --no-fund
+
+      - name: Verify final tag version and prepare local test configuration
+        shell: pwsh
+        run: |
+          if ((Get-Content VERSION -Raw).Trim() -ne '1.0.0') { throw 'VERSION must equal 1.0.0 for the final release tag.' }
+          Copy-Item .env.example .env
+
+      - name: Run final Windows release script
+        env:
+          SECRET_KEY: final-ci-only-not-for-deployment
+          DEBUG: 'True'
+        run: cmd /c scripts\release-check-final.cmd

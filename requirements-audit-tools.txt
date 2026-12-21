@@ -1,0 +1,2 @@
+# CI-only known-vulnerability scanner; intentionally separate from runtime deps.
+pip-audit==2.10.1

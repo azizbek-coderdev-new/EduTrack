@@ -1,0 +1,76 @@
+name: EduTrack Windows smoke checks
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edutrack-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows Python, database, frontend and backup smoke
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+
+      - name: Verify release source policy before installing build caches
+        run: python scripts/check_release_artifact.py --source .
+
+      - name: Prepare local test configuration
+        shell: pwsh
+        run: Copy-Item .env.example .env
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.lock.txt -r requirements-audit-tools.txt
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: |
+          if (Test-Path package-lock.json) { npm ci --no-audit --no-fund }
+          else { npm install --no-audit --no-fund }
+
+      - name: Prepare database schema for release script
+        env:
+          SECRET_KEY: windows-ci-only-not-for-deployment
+          DEBUG: 'True'
+        run: python manage.py migrate --noinput
+
+      - name: Run the exact Windows release-check script
+        env:
+          SECRET_KEY: windows-ci-only-not-for-deployment
+          DEBUG: 'True'
+        run: cmd /c scripts\release-check.cmd
+
+      - name: Security audits
+        shell: pwsh
+        run: |
+          python -m pip_audit -r requirements.lock.txt -r requirements-audit-tools.txt -r requirements-lock-tools.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location frontend
+          try {
+            npm audit --audit-level=high
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+

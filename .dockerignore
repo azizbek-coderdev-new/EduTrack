@@ -1,0 +1,28 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.py[cod]
+.env
+*.sqlite3
+db.sqlite3
+media
+staticfiles
+frontend/node_modules
+frontend/dist
+.pytest_cache
+.coverage
+static/react-build
+*.log
+
+# Never copy local environment files or deploy templates into the image.
+.env*
+!.env.example
+!.env.production.example
+
+# Never send sensitive backup archives to the Docker build context.
+backups/
+**/pre-restore/
+*.dump
+*.tar.gz

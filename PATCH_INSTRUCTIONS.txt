@@ -1,0 +1,12 @@
+EduTrack v1.0.0-rc1 — HOTFIX 3
+
+Target source version: 1.0.0-rc1
+
+1. Stop only the lock-generation task if it is running. Keep .env, db.sqlite3, media/, backups/, package-lock.json and requirements files.
+2. Extract this root-relative patch over the project root and replace the listed files.
+3. This patch makes the Windows lock bootstrap prefer the project's .venv Python and use the global Python Launcher only when no project virtual environment exists. It prevents pip-tools and hash-lock verification from modifying the global Python installation.
+4. Run: cmd /c scripts\bootstrap-lockfiles.cmd
+5. Review the generated frontend\package-lock.json and requirements-hashed.lock.txt; do not edit integrity hashes manually.
+6. Then run: .\.venv\Scripts\python.exe scripts\check_dependency_policy.py --strict
+7. Finally run: cmd /c scripts\release-check-final.cmd
+8. The candidate remains NO-GO for production until dependency audits and all production integration/recovery gates are complete.

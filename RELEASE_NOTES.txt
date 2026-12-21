@@ -1,0 +1,5 @@
+EduTrack v1.0.0-rc1 — Release hardening candidate
+
+This candidate freezes product scope and strengthens release artifact validation, cross-platform CI, strict dependency release gating, opt-in role-based browser smoke tests, and release/rollback documentation. No database migration or new runtime dependency is introduced.
+
+This is NOT production-approved. Django runtime tests, Vite build, registry-backed lockfiles, dependency audits, Windows workstation checks, PostgreSQL/SMTP/ClamAV/Docker integration, browser E2E, backup restore rehearsal, and institutional sign-off remain mandatory. See QA_V1.0.0_RC1.md, docs/V1.0_RELEASE_PLAN.md and docs/RELEASE_SIGNOFF_TEMPLATE.md.
