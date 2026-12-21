@@ -1,2 +1,2 @@
 # Optional browser E2E tooling; install only on a staging/QA workstation.
-playwright==1.57.0
+playwright==1.66.1
