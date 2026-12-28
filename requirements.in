@@ -1,7 +1,7 @@
 # Direct runtime dependencies. Regenerate requirements-hashed.lock.txt with:
 # scripts/bootstrap-lockfiles.cmd (Windows) or scripts/bootstrap-lockfiles.sh.
 Django==5.2.20
-psycopg[binary]==3.3.10
+psycopg[binary]==3.3.11
 Pillow==13.0.0
 python-dotenv==1.2.4
 whitenoise==6.12.0
